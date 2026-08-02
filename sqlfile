@@ -1,0 +1,334 @@
+CREATE TABLE EMPLOYEE (
+    EMP_ID           NUMBER PRIMARY KEY,
+    FIRST_NAME       VARCHAR2(50),
+    LAST_NAME        VARCHAR2(50),
+    EMAIL            VARCHAR2(100),
+    PHONE_NUMBER     VARCHAR2(15),
+    GENDER           VARCHAR2(10),
+    DATE_OF_BIRTH    DATE,
+    HIRE_DATE        DATE,
+    JOB_TITLE        VARCHAR2(50),
+    DEPARTMENT       VARCHAR2(50),
+    SALARY           NUMBER(10,2),
+    BONUS            NUMBER(10,2),
+    MANAGER_ID       NUMBER,
+    CITY             VARCHAR2(50),
+    STATE            VARCHAR2(50),
+    COUNTRY          VARCHAR2(50),
+    ZIP_CODE         VARCHAR2(10),
+    STATUS           VARCHAR2(20),
+    EXPERIENCE_YEARS NUMBER,
+    CREATED_DATE     DATE
+);
+
+
+INSERT INTO EMPLOYEE (
+    EMP_ID,
+    FIRST_NAME,
+    LAST_NAME,
+    EMAIL,
+    PHONE_NUMBER,
+    GENDER,
+    DATE_OF_BIRTH,
+    HIRE_DATE,
+    JOB_TITLE,
+    DEPARTMENT,
+    SALARY,
+    BONUS,
+    MANAGER_ID,
+    CITY,
+    STATE,
+    COUNTRY,
+    ZIP_CODE,
+    STATUS,
+    EXPERIENCE_YEARS,
+    CREATED_DATE
+)
+SELECT
+    LEVEL,
+    'FirstName' || LEVEL,
+    'LastName' || LEVEL,
+    'employee' || LEVEL || '@gmail.com',
+    '98765' || LPAD(LEVEL,5,'0'),
+    CASE MOD(LEVEL,2)
+        WHEN 0 THEN 'Male'
+        ELSE 'Female'
+    END,
+    DATE '1990-01-01' + MOD(LEVEL,10000),
+    DATE '2020-01-01' + MOD(LEVEL,1000),
+    CASE MOD(LEVEL,5)
+        WHEN 0 THEN 'Developer'
+        WHEN 1 THEN 'Tester'
+        WHEN 2 THEN 'Manager'
+        WHEN 3 THEN 'Analyst'
+        ELSE 'Architect'
+    END,
+    CASE MOD(LEVEL,5)
+        WHEN 0 THEN 'IT'
+        WHEN 1 THEN 'HR'
+        WHEN 2 THEN 'Finance'
+        WHEN 3 THEN 'Sales'
+        ELSE 'Support'
+    END,
+    ROUND(DBMS_RANDOM.VALUE(30000,120000),2),
+    ROUND(DBMS_RANDOM.VALUE(1000,15000),2),
+    MOD(LEVEL,50)+1,
+    CASE MOD(LEVEL,5)
+        WHEN 0 THEN 'Hyderabad'
+        WHEN 1 THEN 'Bangalore'
+        WHEN 2 THEN 'Chennai'
+        WHEN 3 THEN 'Mumbai'
+        ELSE 'Pune'
+    END,
+    CASE MOD(LEVEL,5)
+        WHEN 0 THEN 'Telangana'
+        WHEN 1 THEN 'Karnataka'
+        WHEN 2 THEN 'Tamil Nadu'
+        WHEN 3 THEN 'Maharashtra'
+        ELSE 'Maharashtra'
+    END,
+    'India',
+    LPAD(MOD(LEVEL,999999),6,'0'),
+    CASE MOD(LEVEL,2)
+        WHEN 0 THEN 'ACTIVE'
+        ELSE 'INACTIVE'
+    END,
+    MOD(LEVEL,20),
+    SYSDATE
+FROM dual
+CONNECT BY LEVEL <= 1000;
+
+COMMIT
+;
+
+select * from employee
+
+CREATE PROCEDURE DEMO12
+AS
+BEGIN
+DBMS_OUTPUT.PUT_LINE('HELLO');
+END;
+/
+
+-- / IT TELLS THE ORACLE TO EXECUTE THE BLOCK AFTER COMPILING IT
+EXEC DEMO12
+
+
+DECLARE 
+GENGER1 VARCHAR2(20):='MALE';
+BEGIN
+ DBMS_OUTPUT.PUT_LINE(GENGER1);
+END;
+
+
+CREATE PROCEDURE DEMO13
+AS 
+NAME VARCHAR2(45):='JONH';
+NO    NUMBER:=123;
+BEGIN
+
+DBMS_OUTPUT.PUT_LINE(NAME);
+DBMS_OUTPUT.PUT_LINE(NO);
+END;
+/
+
+
+EXEC DEMO13
+OR
+BEGIN
+DEMO13;
+END;
+/
+
+EXEC DEMO13
+
+CREATE OR REPLACE PROCEDURE WITHINPARAMETER(NAME IN VARCHAR2)
+AS
+BEGIN
+DBMS_OUTPUT.PUT_LINE('HELLO '||NAME);
+END;
+/
+ 
+EXEC WITHINPARAMETER('SRINIVAS')
+
+
+
+CREATE OR REPLACE PROCEDURE WITHDECLAREANDSTORETHERESULT(NAME IN VARCHAR2)
+AS
+V_SAL NUMBER;
+BEGIN
+
+SELECT SALARY INTO V_SAL FROM employee WHERE FIRST_NAME= NAME;
+
+DBMS_OUTPUT.PUT_LINE(V_SAL);
+
+EXCEPTION
+ WHEN NO_DATA_FOUND THEN DBMS_OUTPUT.PUT_LINE('DATA NOT FOUND');
+
+END;
+/
+
+cALL WITHDECLAREANDSTORETHERESULT('FirstNam1');
+
+
+DECLARE FIR VARCHAR2(20);
+BEGIN
+SELECT FIRST_NAME INTO FIR FROM EMPLOYEE WHERE FIRST_NAME='FirstNDame1';
+
+ IF SQL%NOTFOUND THEN DBMS_OUTPUT.PUT_LINE('EMPLOYEE FOUND');
+ END IF;
+
+--DBMS_OUTPUT.PUT_LINE(FIR);
+END;
+/
+
+BEGIN
+
+    UPDATE employee
+    SET salary = salary + 1000
+    WHERE emp_id = 1;
+
+    IF SQL%ISOPEN THEN
+        DBMS_OUTPUT.PUT_LINE('Open');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Closed');
+    END IF;
+
+END;
+/
+
+
+--CREATE EXPLICIT CURSORS
+
+
+CREATE OR REPLACE PROCEDURE PRINTALLEMPLOYEES
+AS
+CURSOR eMP IS SELECT EMP_ID ,FIRST_NAME,LAST_NAME,SALARY,DEPARTMENT FROM EMPLOYEE WHERE DEPARTMENT='IT';
+
+v_id EMPLOYEE.EMP_ID%TYPE;
+v_firstname EMPLOYEE.FIRST_NAME%TYPE;
+v_lastname EMPLOYEE.LAST_NAME%TYPE;
+v_salary EMPLOYEE.SALARY%TYPE;
+v_department EMPLOYEE.DEPARTMENT%TYPE;
+          
+BEGIN
+
+  OPEN eMP;
+  
+     LOOP
+     
+     FETCH eMP
+     INTO v_id,v_firstname,v_lastname,v_salary,v_department;
+     
+     exit when eMP%NOTFOUND;
+     
+     DBMS_OUTPUT.PUT_LINE(v_id || v_firstname || v_lastname || v_salary || v_department);
+     DBMS_OUTPUT.PUT_LINE(
+    'Rows fetched so far: ' || eMP%ROWCOUNT
+);
+     
+     END LOOP;
+         DBMS_OUTPUT.PUT_LINE(
+    'Rows fetched so far: ' || eMP%ROWCOUNT
+);
+     
+    CLOSE eMP;
+
+END;
+/
+     
+
+EXEC PRINTALLEMPLOYEES;
+
+
+-----------------------------------------
+UNDERSTANDING FOR LOOP
+--------------------------------------------
+
+
+CREATE OR REPLACE PROCEDURE FORLOOP
+AS
+CURSOR EMPALL IS SELECT * FROM EMPLOYEE;
+BEGIN
+
+   FOR eMP IN EMPALL LOOP
+    DBMS_OUTPUT.PUT_LINE(eMP.EMP_ID || eMP.FIRST_NAME );
+   
+   END LOOP;
+    
+END;
+/
+
+
+EXEC FORLOOP;
+
+
+-----------
+parameterized cursors
+-------------
+
+
+CREATE OR REPLACE PROCEDURE print_department(
+    p_department IN VARCHAR2
+)
+AS
+
+CURSOR c_emp(p_dept VARCHAR2) IS
+
+SELECT *
+
+FROM employee
+
+WHERE department = p_dept;
+
+BEGIN
+
+FOR emp_rec IN c_emp(p_department) LOOP
+
+DBMS_OUTPUT.PUT_LINE(
+
+emp_rec.FIRST_NAME ||
+
+' - ' ||
+
+emp_rec.salary
+
+);
+
+END LOOP;
+
+END;
+/
+
+EXEC print_department('IT');
+
+--------------------------
+TO GET RESULTSET OR CURSOR
+-----------------------------
+
+VARIABLE RE REFCURSOR
+
+
+  CREATE OR REPLACE PROCEDURE TOGETALLEMPLOYEEBYDEPT(
+     DEPART      IN VARCHAR2,
+    P_PAGE      IN NUMBER,
+    P_SIZE      IN NUMBER,
+    RESULT      OUT SYS_REFCURSOR
+  )
+  AS
+  BEGIN
+      OPEN RESULT FOR SELECT *
+FROM EMPLOYEE
+WHERE DEPARTMENT = DEPART
+ORDER BY EMP_ID
+OFFSET (P_PAGE - 1) * P_SIZE ROWS
+FETCH NEXT P_SIZE ROWS ONLY;
+  END;
+  /
+
+ EXEC TOGETALLEMPLOYEEBYDEPT('IT', :RE);
+
+PRINT RE
+
+
+
